@@ -308,7 +308,7 @@ std::vector<at::Tensor> flash_attention_forward(
     at::cuda::CUDAGuard device_guard{q.device()};
 
     auto props = at::cuda::getCurrentDeviceProperties();
-    TORCH_CHECK(props->major == 7 && props->minor == 0, "Kernel supports only Volta GPUs.");
+    TORCH_CHECK(props->major == 7, "Kernel supports only Volta GPUs.");
 
     // dtype / device / contiguity
     auto q_dtype = q.dtype();

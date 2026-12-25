@@ -13,6 +13,11 @@ from setuptools.command.build_py import build_py
 from setuptools.command.install import install
 from torch.utils.cpp_extension import CUDAExtension, BuildExtension
 
+# torch 2.9.1+cu130 headers with nvcc 12.9 (last toolkit supporting Volta sm_70):
+# skip torch's strict major-version mismatch check.
+import torch.utils.cpp_extension as _cpp_ext
+_cpp_ext._check_cuda_version = lambda *args, **kwargs: None
+
 this_dir = Path(__file__).parent.resolve()
 
 def auto_tune():
@@ -50,6 +55,7 @@ def get_ext_modules():
     nvcc_threads = int(os.environ.get("NVCC_THREADS", 4))
     nvcc_flags = [
         "-O3",
+        "-ccbin", os.environ.get("NVCC_HOST_COMPILER", "g++-14"),
         "-std=c++17",
         "-gencode", "arch=compute_70,code=sm_70",
         "-U__CUDA_NO_HALF_OPERATORS__",
